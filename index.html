@@ -6726,11 +6726,19 @@ function showStart(){
   $("startScreen").classList.add("show");
   updateHUD(); updateHint();
 }
-$("playBtn").addEventListener("click", function(){
-  sfx.send();
-  S = freshState();
-  buildTables(); applyVisualUpgrades();
-  showCuisineChoice();
+$("playBtn").addEventListener("click", function(ev){
+  if (ev) ev.preventDefault();
+  try{
+    sfx.send();
+    S = freshState();
+    /* A escolha de culinária vem antes da montagem do salão.
+       Montar mesas aqui pode tocar a cena 3D antes de ela estar pronta
+       em alguns celulares e interromper a transição do botão Jogar. */
+    showCuisineChoice();
+  }catch(e){
+    reportRuntimeError(e, "início de novo jogo");
+    toast("Não foi possível abrir a escolha de culinária. Tente novamente.", "alert");
+  }
 });
 function showCuisineChoice(){
   var grid = $("cuisineGrid"); grid.innerHTML = "";
