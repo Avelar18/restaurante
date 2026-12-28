@@ -1018,7 +1018,7 @@ function loadSave(){
     return d;
   }catch(e){ console.warn("[Restaurante] Não foi possível carregar o progresso:", e); return null; }
 }
-function applySave(d)
+function applySave(d){
   var keep = { playing:false, paused:false, over:false };
   S = freshState();
   ["money","reputation","day","chapter","endless","upgrades","staff","dishPrices",
