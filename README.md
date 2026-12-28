@@ -1,4 +1,4 @@
-# Restaurante do Luiz
+# Restaurante
 
 Jogo 3D de gerenciamento de restaurante, jogável no navegador do celular ou do computador. Você é o Luiz: herdou um restaurante pequeno e endividado da família e precisa fazê-lo prosperar capítulo a capítulo — atendendo mesas, levando pratos, contratando equipe, ajustando preços e expandindo o salão.
 
@@ -45,7 +45,6 @@ No botão **Gerenciar**, sem fechar o restaurante:
 
 - `index.html` — o jogo completo em um único arquivo (pronto para GitHub Pages).
 - `previews/` — capturas do jogo. Como o envio foi feito em texto, cada PNG também está como `*.png.b64`; rode `python3 scripts/restaurar-previews.py` para gerar os PNGs a partir dos `.b64`.
-- `PARA-O-GPT.md` — contexto do projeto para colaboração com IA.
 - `scripts/restaurar-previews.py` — restaura os previews a partir dos arquivos `.b64`.
 
 ## Previews
