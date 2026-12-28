@@ -6727,6 +6727,7 @@ function showStart(){
   updateHUD(); updateHint();
 }
 function beginNewGame(ev){
+  if ($("cuisineScreen").classList.contains("show")) return;
   if (ev) ev.preventDefault();
   /* Primeiro troca a tela. Áudio é opcional e nunca pode bloquear o início. */
   try{
