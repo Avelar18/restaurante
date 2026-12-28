@@ -1007,7 +1007,7 @@ function saveGame(){
       lastReport:S.lastReport, totalCosts:S.totalCosts
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
-  }catch(e){}
+  }catch(e){ console.warn("[Restaurante] Não foi possível salvar o progresso:", e); }
 }
 function loadSave(){
   try{
@@ -1016,9 +1016,9 @@ function loadSave(){
     var d = JSON.parse(raw);
     if (!d || typeof d.day !== "number") return null;
     return d;
-  }catch(e){ return null; }
+  }catch(e){ console.warn("[Restaurante] Não foi possível carregar o progresso:", e); return null; }
 }
-function applySave(d){
+function applySave(d)
   var keep = { playing:false, paused:false, over:false };
   S = freshState();
   ["money","reputation","day","chapter","endless","upgrades","staff","dishPrices",
@@ -6531,6 +6531,17 @@ function openChapters(from){
 
 /* ---------- loop principal ---------- */
 var lastTs = null;
+var _lastLoopErrorAt = 0;
+function reportRuntimeError(error, source){
+  var now = Date.now();
+  console.error("[Restaurante 3D] " + (source || "runtime") + " error:", error);
+  if (now - _lastLoopErrorAt > 15000){
+    _lastLoopErrorAt = now;
+    if (typeof toast === "function") toast("Ocorreu uma falha interna. O jogo continua; consulte o console para detalhes.", "alert");
+  }
+}
+window.addEventListener("error", function(ev){ reportRuntimeError(ev.error || ev.message, "window"); });
+window.addEventListener("unhandledrejection", function(ev){ reportRuntimeError(ev.reason, "promise"); });
 function loop(ts){
   requestAnimationFrame(loop);
   if (lastTs === null) lastTs = ts;
@@ -6544,7 +6555,7 @@ function loop(ts){
         if (V3._softAcc >= 0.05){ update3D(Math.min(0.12, V3._softAcc)); V3._softAcc = 0; }
       } else update3D(dt);
     }
-  }catch(e){ /* mantém o jogo vivo */ }
+  }catch(e){ reportRuntimeError(e, "loop principal"); }
 }
 function updateGame(dt){
   S.timeLeft -= dt;
@@ -6809,6 +6820,7 @@ $("retryChapterBtn").addEventListener("click", function(){
 $("pauseBtn").addEventListener("click", function(){
   if (!S.playing) return;
   S.paused = true;
+  saveGame();
   $("pauseSaveInfo").textContent = "Progresso salvo · Capítulo " + S.chapter + " · Dia " + S.day;
   $("pauseScreen").classList.add("show");
 });
@@ -6878,8 +6890,10 @@ setTimeout(function(){
     applyCuisineTheme();
     resize3D();
   }catch(e){
+    reportRuntimeError(e, "inicialização 3D");
     V3.enabled = false;
     $("sceneWrap").classList.add("no-webgl");
+    toast("Não foi possível iniciar o 3D neste aparelho. O modo alternativo foi ativado.", "alert");
   }
 }, 40);
 </script>
